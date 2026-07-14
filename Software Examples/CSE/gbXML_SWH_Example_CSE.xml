@@ -357,7 +357,6 @@
       <WaterUseValue unit="VolumeFlowRate">1.8</WaterUseValue>
       <WaterUseScheduleIdRef scheduleIdRef="sch-dhw-weekday"/>
       <HotWaterSupplyTemperature unit="Fahrenheit">105</HotWaterSupplyTemperature>
-      <InletColdWaterTemperature unit="Fahrenheit">50</InletColdWaterTemperature>
       <IsHeatRecoveredByDrain>true</IsHeatRecoveredByDrain>
       <DrainHeatRecoveryType>Vertical</DrainHeatRecoveryType>
       <DrainHeatRecoveryEfficiency>0.42</DrainHeatRecoveryEfficiency>

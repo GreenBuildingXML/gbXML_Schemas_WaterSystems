@@ -21,7 +21,6 @@ EnergyPlus models service water heating through a plant-loop architecture with e
 | WaterUseScheduleIdRef | Flow Rate Fraction Schedule Name | Fractional 0–1 schedule. |
 | HotWaterUseFraction | (derived) | Fraction of WaterUseValue that is hot water. |
 | HotWaterSupplyTemperature | Target Temperature Schedule | Can be constant or scheduled. |
-| InletColdWaterTemperature | (on WaterUse:Connections) | Cold water supply temp. |
 | DrainHeatRecoveryEfficiency | WaterUse:Equipment DWHR fields | Effectiveness, counterflow/crossflow. |
 | DrainHeatRecoveryType | Drain Water Heat Exchanger Type | Vertical → CounterFlow; Horizontal → CrossFlow. |
 | ColdWaterLoad | WaterUse:Equipment (cold only) | Hot fraction = 0; represents non-heated water use. |

@@ -374,9 +374,6 @@
       <xsd:enumeration value="PoolSpa">
         <xsd:annotation><xsd:documentation>Hot water for pool or spa/hot tub heating. Typically served by a dedicated heater or heat exchanger loop.</xsd:documentation></xsd:annotation>
       </xsd:enumeration>
-      <xsd:enumeration value="SpaceHeating">
-        <xsd:annotation><xsd:documentation>Combined service water and space heating system (combi-boiler or combi-heat-pump). Water heater also serves hydronic space heating.</xsd:documentation></xsd:annotation>
-      </xsd:enumeration>
       <xsd:enumeration value="Other">
         <xsd:annotation><xsd:documentation>Hot water end use not classified above. Use Description field.</xsd:documentation></xsd:annotation>
       </xsd:enumeration>
@@ -672,9 +669,6 @@
       </xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:string">
-      <xsd:enumeration value="Power">
-        <xsd:annotation><xsd:documentation>Use specified as a power value (Watts or Btu/h). Useful for steady-state loads.</xsd:documentation></xsd:annotation>
-      </xsd:enumeration>
       <xsd:enumeration value="VolumeFlowRate">
         <xsd:annotation><xsd:documentation>Peak volume flow rate (GPM or L/s). Used with a fractional multiplier schedule.</xsd:documentation></xsd:annotation>
       </xsd:enumeration>
@@ -1906,16 +1900,6 @@
             Required hot water delivery temperature at this fixture/end use (°F or °C).
             Per ASHRAE 229P hot_water_supply_temperature.
           </xsd:documentation></xsd:annotation>
-          <xsd:complexType>
-            <xsd:simpleContent>
-              <xsd:extension base="xsd:decimal">
-                <xsd:attribute name="unit" type="temperatureUnitEnum" use="optional"/>
-              </xsd:extension>
-            </xsd:simpleContent>
-          </xsd:complexType>
-        </xsd:element>
-        <xsd:element name="InletColdWaterTemperature" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Cold water inlet temperature at this fixture. Used for mixed-water heat demand calculation.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
