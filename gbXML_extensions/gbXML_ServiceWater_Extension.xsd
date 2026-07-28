@@ -42,6 +42,7 @@
     <xsd:element name="ServiceWaterHeatingSpaceType".../>  (compliance param)
 
   Required additions to existing Building element content:
+    <xsd:element ref="ServiceWaterLoad"   minOccurs="0" maxOccurs="unbounded"/>
     <xsd:element ref="ColdWaterLoad"      minOccurs="0" maxOccurs="unbounded"/>
     <xsd:element name="ServiceWaterSystemId" .../>      (ID reference)
 
@@ -714,6 +715,7 @@
            └── ServiceWaterZoneId [new child — reference]
 
          Building (existing, add children)
+           ├── ServiceWaterLoad [new child — building-level hot water demand]
            └── ColdWaterLoad [new child — building-level cold water]
        ============================================================== -->
 
@@ -1844,16 +1846,19 @@
   </xsd:element>
 
 
-  <!-- ── ServiceWaterLoad (child of Space) ─────────────────────── -->
+  <!-- ── ServiceWaterLoad (child of Space and Building) ────────── -->
   <xsd:element name="ServiceWaterLoad">
     <xsd:annotation>
       <xsd:documentation>
-        Service HOT water demand for a space: end-use type, quantity, schedule,
-        delivery temperature requirements, and drain heat recovery characteristics.
+        Service HOT water demand for a space or building: end-use type, quantity,
+        schedule, delivery temperature requirements, and drain heat recovery
+        characteristics.
 
-        ADD AS OPTIONAL CHILD OF: Space element (0..unbounded)
-        Multiple ServiceWaterLoad elements per Space are allowed for different
-        use types (Domestic + FoodService + Laundry as separate elements).
+        ADD AS OPTIONAL CHILD OF:
+          Space element    (0..unbounded) — space-level hot water end-use loads
+          Building element (0..unbounded) — building-level aggregate/central hot water loads
+        Multiple ServiceWaterLoad elements per Space or Building are allowed for
+        different use types (Domestic + FoodService + Laundry as separate elements).
 
         ASHRAE 229P ALIGNMENT: ServiceWaterHeatingUse data group.
         EnergyPlus: WaterUse:Equipment object.
