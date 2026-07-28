@@ -29,7 +29,7 @@ CSE models domestic hot water through a discrete-draw event engine with explicit
 | DrawProfileIdRef | (on ServiceWaterLoad) | Links a Space's load to its DHWDAYUSE. **Primary demand path.** |
 | WaterUseValue + Schedule | **Fallback** | Only if no DrawProfileIdRef. |
 | ZoneAggregateDHWDemand | **Not consumed** | CSE sums per-Space draws. |
-| ColdWaterLoad | **Not consumed** | CSE does not model cold water loads. |
+| UnheatedWaterLoad | **Not consumed** | CSE does not model unheated water loads. |
 
 ### 2.2 Supply Side (Equipment)
 

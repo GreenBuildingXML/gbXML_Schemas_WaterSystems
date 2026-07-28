@@ -23,8 +23,8 @@ EnergyPlus models service water heating through a plant-loop architecture with e
 | HotWaterSupplyTemperature | Target Temperature Schedule | Can be constant or scheduled. |
 | DrainHeatRecoveryEfficiency | WaterUse:Equipment DWHR fields | Effectiveness, counterflow/crossflow. |
 | DrainHeatRecoveryType | Drain Water Heat Exchanger Type | Vertical → CounterFlow; Horizontal → CrossFlow. |
-| ColdWaterLoad | WaterUse:Equipment (cold only) | Hot fraction = 0; represents non-heated water use. |
-| ColdWaterLoadType | (informational) | Irrigation, CoolingTower, Flushing, etc. |
+| UnheatedWaterLoad | WaterUse:Equipment (cold only) | Hot fraction = 0; represents non-heated water use. |
+| UnheatedWaterLoadType | (informational) | Irrigation, CoolingTower, Flushing, etc. |
 | DrawProfileIdRef | **Not consumed** | EnergyPlus uses hourly schedules. |
 | ZoneAggregateDHWDemand | **Not consumed** | EnergyPlus sums per-Space loads. |
 | ServiceWaterZone | No direct equivalent | Organizational; exporter assigns loads to WaterUse:Connections on the plant loop. |

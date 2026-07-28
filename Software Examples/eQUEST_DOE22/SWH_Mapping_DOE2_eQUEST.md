@@ -20,7 +20,7 @@ DOE-2.2 models domestic hot water at the loop level through CIRCULATION-LOOP (TY
 | WaterUseValue (VolumeFlowRate) | Peak flow (GPM) | Multiplied by number of spaces served. |
 | WaterUseScheduleIdRef | SCHEDULE (TYPE=FRACTION) | Hourly fractions modulating peak flow. |
 | HotWaterUseFraction | (fraction of flow that is hot) | Applied to peak flow. |
-| ColdWaterLoad | **Not consumed** | DOE-2.2 does not model cold water energy. |
+| UnheatedWaterLoad | **Not consumed** | DOE-2.2 does not model unheated water energy. |
 | DrawProfileIdRef | **Not consumed** | DOE-2.2 uses hourly schedules. |
 | ZoneAggregateDHWDemand | **Not consumed** | DOE-2.2 sums per-Space loads or takes a single loop demand. |
 | ServiceWaterZone | No direct equivalent | Organizational only. |

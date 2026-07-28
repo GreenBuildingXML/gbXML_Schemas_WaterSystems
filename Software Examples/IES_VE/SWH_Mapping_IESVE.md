@@ -24,7 +24,7 @@ IES-VE models domestic hot water through two subsystems: Apache Systems (loads, 
 | WaterUseValue | Peak demand (kW or L/s) | Unit conversion needed. |
 | WaterUseScheduleIdRef | Modulating profile | Fractional 0–1 profile. |
 | HotWaterUseFraction | (fraction applied to demand) | Fraction of total that is hot water. |
-| ColdWaterLoad | **Not consumed** | IES-VE is energy-focused; cold water not modeled. |
+| UnheatedWaterLoad | **Not consumed** | IES-VE is energy-focused; unheated water not modeled. |
 | DrawProfileIdRef | **Not consumed** | IES-VE uses hourly profiles. |
 | ServiceWaterZone | DHW Zone grouping | Maps directly to IES-VE DHW Zone. |
 

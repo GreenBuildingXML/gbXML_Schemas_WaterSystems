@@ -10,7 +10,7 @@
   This extension adds comprehensive service water system modeling to gbXML,
   covering both:
     (A) Service HOT water plant and loads (heated water demand and supply)
-    (B) Cold/ambient water loads (irrigation, toilet flushing, cooling tower
+    (B) Unheated/ambient water loads (irrigation, toilet flushing, cooling tower
         makeup, boiler makeup, pool fill, process water, vehicle wash, etc.)
 
   STANDARDS ALIGNMENT
@@ -31,17 +31,17 @@
 
   Required additions to existing Space element content:
     <xsd:element ref="ServiceWaterLoad"   minOccurs="0" maxOccurs="unbounded"/>
-    <xsd:element ref="ColdWaterLoad"      minOccurs="0" maxOccurs="unbounded"/>
+    <xsd:element ref="UnheatedWaterLoad"  minOccurs="0" maxOccurs="unbounded"/>
     <xsd:element name="ServiceWaterZoneId" .../>        (ID reference)
     <xsd:element name="ServiceWaterHeatingSpaceType".../>  (compliance param)
 
   Required additions to existing Building element content:
     <xsd:element ref="ServiceWaterLoad"   minOccurs="0" maxOccurs="unbounded"/>
-    <xsd:element ref="ColdWaterLoad"      minOccurs="0" maxOccurs="unbounded"/>
+    <xsd:element ref="UnheatedWaterLoad"  minOccurs="0" maxOccurs="unbounded"/>
     <xsd:element name="ServiceWaterSystemId" .../>      (ID reference)
 
   Recommended additions to existing scheduleTypeEnum:
-    HotWaterUseFraction, ColdWaterUseFraction,
+    HotWaterUseFraction, UnheatedWaterUseFraction,
     WaterHeaterSetpoint, WaterHeaterOperation
 
   Recommended additions to existing loopTypeEnum (HydronicLoop):
@@ -368,17 +368,17 @@
 
 
   <!--
-    coldWaterLoadTypeEnum
-    Cold/ambient-temperature water demand — NOT heated water.
+    unheatedWaterLoadTypeEnum
+    Unheated/ambient-temperature water demand — NOT heated water.
     No direct analog in typical energy-code-compliance schemas, which are
     energy-focused and only cover heated water.
     Supports whole-building water balance, LEED WE credits, and utility cost modeling.
   -->
-  <xsd:simpleType name="coldWaterLoadTypeEnum">
+  <xsd:simpleType name="unheatedWaterLoadTypeEnum">
     <xsd:annotation>
       <xsd:documentation>
-        Classification of cold (ambient-temperature) water consumption: uses that
-        require no heating. Used in the ColdWaterLoad element on Space and Building.
+        Classification of unheated (ambient-temperature) water consumption: uses that
+        require no heating. Used in the UnheatedWaterLoad element on Space and Building.
         This enumeration has no equivalent in typical energy-code-compliance schemas,
         which focus on heated water and energy use only. This extension enables
         whole-building potable water budgeting, LEED WE and WELL Water credit
@@ -685,12 +685,12 @@
 
          Space (existing, add children)
            ├── ServiceWaterLoad [new child — hot water demand]
-           ├── ColdWaterLoad [new child — ambient/cold water demand]
+           ├── UnheatedWaterLoad [new child — ambient/unheated water demand]
            └── ServiceWaterZoneId [new child — reference]
 
          Building (existing, add children)
            ├── ServiceWaterLoad [new child — building-level hot water demand]
-           └── ColdWaterLoad [new child — building-level cold water]
+           └── UnheatedWaterLoad [new child — building-level unheated water]
        ============================================================== -->
 
 
@@ -1877,11 +1877,11 @@
   </xsd:element>
 
 
-  <!-- ── ColdWaterLoad (child of Space and Building) ───────────── -->
-  <xsd:element name="ColdWaterLoad">
+  <!-- ── UnheatedWaterLoad (child of Space and Building) ───────── -->
+  <xsd:element name="UnheatedWaterLoad">
     <xsd:annotation>
       <xsd:documentation>
-        Cold (ambient-temperature) water consumption: uses that require NO heating.
+        Unheated (ambient-temperature) water consumption: uses that require NO heating.
         Covers irrigation, toilet/urinal flushing, cooling tower makeup, boiler makeup,
         pool fill, cold process water, laundry rinse, vehicle wash, and fire suppression.
 
@@ -1903,11 +1903,11 @@
       <xsd:all>
         <xsd:element name="Name" type="xsd:string" minOccurs="0"/>
         <xsd:element name="Description" type="xsd:string" minOccurs="0"/>
-        <xsd:element name="ColdWaterLoadType" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Classification of the cold water end use.</xsd:documentation></xsd:annotation>
+        <xsd:element name="UnheatedWaterLoadType" minOccurs="0">
+          <xsd:annotation><xsd:documentation>Classification of the unheated water end use.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
-              <xsd:extension base="coldWaterLoadTypeEnum"/>
+              <xsd:extension base="unheatedWaterLoadTypeEnum"/>
             </xsd:simpleContent>
           </xsd:complexType>
         </xsd:element>
@@ -1928,8 +1928,8 @@
         </xsd:element>
         <xsd:element name="WaterUseScheduleIdRef" minOccurs="0">
           <xsd:annotation><xsd:documentation>
-            Fractional schedule (0–1) for time-varying cold water demand.
-            Use scheduleType = ColdWaterUseFraction.
+            Fractional schedule (0–1) for time-varying unheated water demand.
+            Use scheduleType = UnheatedWaterUseFraction.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:attribute name="scheduleIdRef" type="xsd:IDREF" use="required"/>
@@ -1974,7 +1974,7 @@
         <!-- Irrigation-specific fields -->
         <xsd:element name="IrrigatedArea" minOccurs="0">
           <xsd:annotation><xsd:documentation>
-            Landscaped or irrigated area (ft² or m²). Applicable when ColdWaterLoadType = Irrigation.
+            Landscaped or irrigated area (ft² or m²). Applicable when UnheatedWaterLoadType = Irrigation.
             Used with IrrigationIntensity to compute annual irrigation water use.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
@@ -2018,7 +2018,7 @@
             Cycles of concentration (ratio of dissolved solids in blowdown water to makeup water).
             Typical range: 3–10 cycles. Higher cycles = less blowdown = less makeup water.
             Used to calculate blowdown volume: Blowdown = Evaporation / (Cycles - 1).
-            Applicable when ColdWaterLoadType = CoolingTowerMakeup.
+            Applicable when UnheatedWaterLoadType = CoolingTowerMakeup.
           </xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="CoolingTowerEvaporationRate" minOccurs="0">
