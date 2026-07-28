@@ -6,7 +6,7 @@
   =====================================================================
 
   PURPOSE
-  -------
+  =======
   This extension adds comprehensive service water system modeling to gbXML,
   covering both:
     (A) Service HOT water plant and loads (heated water demand and supply)
@@ -14,13 +14,7 @@
         makeup, boiler makeup, pool fill, process water, vehicle wash, etc.)
 
   STANDARDS ALIGNMENT
-  -------------------
-  - ASHRAE Standard 229P Ruleset Evaluation Schema (RES)
-      github.com/open229/ruleset-model-description-schema (develop branch)
-      ServiceWaterHeatingDistributionSystem, ServiceWaterHeatingEquipment,
-      Tank, SolarThermal, ServiceWaterHeatingUse, ServiceWaterPiping,
-      ServiceWaterHeaterValidationPoint, HPWHCapacityValidationPoint,
-      HPWHPowerValidationPoint data groups
+  ====================
   - ASHRAE 90.1-2019 Section 7 (Service Water Heating)
       Table 7.8 space-type categories → serviceWaterHeatingSpaceTypeEnum
       Table 7.8 equipment efficiency requirements → efficiency fields
@@ -30,7 +24,7 @@
       WaterHeater:HeatPump:*, WaterUse:Equipment, WaterUse:Connections
 
   HOW THIS INTEGRATES INTO MAIN gbXML SCHEMA
-  -------------------------------------------
+  ============================================
   Required additions to existing gbXML root element (gbXML element content model):
     <xsd:element ref="ServiceWaterSystem" minOccurs="0" maxOccurs="unbounded"/>
     <xsd:element ref="ServiceWaterZone"   minOccurs="0" maxOccurs="unbounded"/>
@@ -66,21 +60,19 @@
 
   <!-- ==============================================================
        PART 1 — ENUMERATIONS
-       All derived from or harmonized with ASHRAE 229P RES enumerations
-       and ASHRAE 90.1-2019 Section 7 definitions.
+       All derived from or harmonized with ASHRAE 90.1-2019 Section 7
+       definitions.
        ============================================================== -->
 
   <!--
     waterHeaterTypeEnum
-    Aligned with ASHRAE 229P ServiceWaterHeatingEquipmentOptions and
-    ASHRAE 90.1-2019 Table 7.8 equipment categories.
+    Aligned with ASHRAE 90.1-2019 Table 7.8 equipment categories.
   -->
   <xsd:simpleType name="waterHeaterTypeEnum">
     <xsd:annotation>
       <xsd:documentation>
         Classification of service water heating equipment type.
-        Aligned with ASHRAE Standard 229P ServiceWaterHeatingEquipmentOptions
-        and ASHRAE 90.1-2019 Table 7.8 commercial equipment categories.
+        Aligned with ASHRAE 90.1-2019 Table 7.8 commercial equipment categories.
       </xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:string">
@@ -159,14 +151,12 @@
 
   <!--
     waterHeaterFuelTypeEnum
-    Aligned with ASHRAE 229P EnergySourceOptions.
     Supplements the existing gbXML resourceTypeEnum for water heater contexts.
   -->
   <xsd:simpleType name="waterHeaterFuelTypeEnum">
     <xsd:annotation>
       <xsd:documentation>
         Fuel or energy source for service water heating equipment.
-        Aligned with ASHRAE Standard 229P EnergySourceOptions enumeration.
         Supplements the existing gbXML resourceTypeEnum for water heater applications.
         EnergyPlus fuel type strings are noted for mapping reference.
       </xsd:documentation>
@@ -214,7 +204,6 @@
 
   <!--
     waterHeaterEfficiencyMetricEnum
-    Aligned with ASHRAE 229P ServiceWaterHeaterEfficiencyMetricOptions.
     References ASHRAE 90.1-2019 Table 7.8 metric types by equipment category.
   -->
   <xsd:simpleType name="waterHeaterEfficiencyMetricEnum">
@@ -222,8 +211,7 @@
       <xsd:documentation>
         Specifies which efficiency metric value is provided for water heating equipment.
         Different equipment types and capacity ranges use different metrics per
-        ASHRAE 90.1-2019 Table 7.8. Aligned with ASHRAE 229P
-        ServiceWaterHeaterEfficiencyMetricOptions.
+        ASHRAE 90.1-2019 Table 7.8.
       </xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:string">
@@ -277,7 +265,6 @@
 
   <!--
     serviceWaterHeatingSpaceTypeEnum
-    Directly aligned with ASHRAE 229P ServiceWaterHeatingSpaceOptions2019ASHRAE901.
     Corresponds to building-type categories in ASHRAE 90.1-2019 Table 7.8.
     Used as a compliance parameter for RCT baseline SWH load assignment.
   -->
@@ -285,8 +272,6 @@
     <xsd:annotation>
       <xsd:documentation>
         Space-use classification for service water heating load determination.
-        DIRECTLY ALIGNED with ASHRAE Standard 229P enumeration
-        ServiceWaterHeatingSpaceOptions2019ASHRAE901 (develop branch).
         Corresponds to building/space categories in ASHRAE 90.1-2019 Table 7.8.
 
         This is a COMPLIANCE PARAMETER used by Ruleset Checking Tools (RCT) to:
@@ -385,7 +370,8 @@
   <!--
     coldWaterLoadTypeEnum
     Cold/ambient-temperature water demand — NOT heated water.
-    No direct ASHRAE 229P analog (229P is energy-focused and only covers heated water).
+    No direct analog in typical energy-code-compliance schemas, which are
+    energy-focused and only cover heated water.
     Supports whole-building water balance, LEED WE credits, and utility cost modeling.
   -->
   <xsd:simpleType name="coldWaterLoadTypeEnum">
@@ -393,10 +379,10 @@
       <xsd:documentation>
         Classification of cold (ambient-temperature) water consumption: uses that
         require no heating. Used in the ColdWaterLoad element on Space and Building.
-        This enumeration has no direct ASHRAE 229P analog — ASHRAE 229P focuses on
-        heated water and energy use only. This extension enables whole-building
-        potable water budgeting, LEED WE and WELL Water credit calculations, and
-        utility water cost modeling.
+        This enumeration has no equivalent in typical energy-code-compliance schemas,
+        which focus on heated water and energy use only. This extension enables
+        whole-building potable water budgeting, LEED WE and WELL Water credit
+        calculations, and utility water cost modeling.
       </xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:string">
@@ -479,15 +465,12 @@
 
   <!--
     recirculationControlTypeEnum
-    Aligned with ASHRAE 229P ServiceWaterHeatingRecirculationControlOptions.
     Per ASHRAE 90.1-2019 Section 7.4.4.3 (recirculation pump controls).
   -->
   <xsd:simpleType name="recirculationControlTypeEnum">
     <xsd:annotation>
       <xsd:documentation>
         Control strategy for the domestic hot water recirculation pump.
-        Aligned with ASHRAE Standard 229P
-        ServiceWaterHeatingRecirculationControlOptions enumeration.
         ASHRAE 90.1-2019 Section 7.4.4.3 mandates time-clock or demand controls
         for all new recirculation systems — Continuous is non-compliant for new systems.
       </xsd:documentation>
@@ -533,14 +516,12 @@
 
   <!--
     drainHeatRecoveryTypeEnum
-    Aligned with ASHRAE 229P DrainHeatRecoveryTypeOptions.
   -->
   <xsd:simpleType name="drainHeatRecoveryTypeEnum">
     <xsd:annotation>
       <xsd:documentation>
         Type of drain waste heat recovery (DWHR) device. Recovers heat from
         waste hot water (typically shower/laundry drains) to preheat cold makeup water.
-        Aligned with ASHRAE Standard 229P DrainHeatRecoveryTypeOptions.
       </xsd:documentation>
     </xsd:annotation>
     <xsd:restriction base="xsd:string">
@@ -564,14 +545,12 @@
 
   <!--
     solarThermalCollectorTypeEnum
-    Aligned with ASHRAE 229P SolarThermalCollectorTypeOptions.
     SRCC OG-100 collector categories are reflected.
   -->
   <xsd:simpleType name="solarThermalCollectorTypeEnum">
     <xsd:annotation>
       <xsd:documentation>
         Classification of solar thermal collector technology.
-        Aligned with ASHRAE Standard 229P SolarThermalCollectorTypeOptions.
         SRCC OG-100 rating parameters (FRTA optical efficiency, FRUL heat loss
         coefficient) apply to FlatPlate and EvacuatedTube types.
       </xsd:documentation>
@@ -596,13 +575,12 @@
 
   <!--
     pipingLocationTypeEnum
-    Aligned with ASHRAE 229P PipingLocationOptions.
   -->
   <xsd:simpleType name="pipingLocationTypeEnum">
     <xsd:annotation>
       <xsd:documentation>
         Location of service water piping for ambient temperature boundary condition
-        in pipe heat loss calculations. Aligned with ASHRAE 229P PipingLocationOptions.
+        in pipe heat loss calculations.
         Determines applicable minimum insulation per ASHRAE 90.1-2019 Table 6.8.3.
       </xsd:documentation>
     </xsd:annotation>
@@ -626,14 +604,12 @@
 
   <!--
     tankTypeEnum
-    Aligned with ASHRAE 229P TankTypeOptions.
     Maps to EnergyPlus WaterHeater:Mixed vs. WaterHeater:Stratified.
   -->
   <xsd:simpleType name="tankTypeEnum">
     <xsd:annotation>
       <xsd:documentation>
         Classification of hot water storage tank type.
-        Aligned with ASHRAE Standard 229P TankTypeOptions.
         Determines simulation model fidelity: well-mixed vs. stratified.
       </xsd:documentation>
     </xsd:annotation>
@@ -658,14 +634,12 @@
 
   <!--
     waterUseUnitsEnum
-    Aligned with ASHRAE 229P ServiceWaterHeatingUseUnitsOptions.
     Extended with per-person and per-area intensity metrics for design use.
   -->
   <xsd:simpleType name="waterUseUnitsEnum">
     <xsd:annotation>
       <xsd:documentation>
-        Units for specifying service water use rates or quantities.
-        Aligned with ASHRAE Standard 229P ServiceWaterHeatingUseUnitsOptions,
+        Units for specifying service water use rates or quantities,
         extended with intensity-based metrics common in design workflows.
       </xsd:documentation>
     </xsd:annotation>
@@ -727,7 +701,6 @@
         A single performance validation data point for a conventional (non-HPWH) water
         heater, characterizing input power and heating capacity at a specific operating
         condition. Multiple points characterize part-load or off-rated performance.
-        Aligned with ASHRAE Standard 229P ServiceWaterHeaterValidationPoint data group.
       </xsd:documentation>
     </xsd:annotation>
     <xsd:complexType>
@@ -785,7 +758,6 @@
         specific combination of air-side and water-side conditions.
         Multiple points define a 2D or 3D capacity performance map for simulation.
         Combined with HPWHPowerValidationPoint, these derive the COP map.
-        Aligned with ASHRAE 229P HeatPumpWaterHeaterCapacityValidationPoint.
         Corresponds to EnergyPlus WaterHeater:HeatPump performance curve input data.
       </xsd:documentation>
     </xsd:annotation>
@@ -794,7 +766,6 @@
         <xsd:element name="AmbientDryBulbTemperature" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Ambient air dry-bulb temperature at the compressor inlet.
-            Per ASHRAE 229P outdoor_drybulb_temperature.
             Note: for indoor-installed HPWH this is the zone dry-bulb temperature.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
@@ -808,7 +779,6 @@
         <xsd:element name="AmbientWetBulbTemperature" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Ambient air wet-bulb temperature at the compressor inlet.
-            Per ASHRAE 229P outdoor_wetbulb_temperature.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -819,7 +789,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="InletWaterTemperature" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Tank water inlet temperature at this test point. Per ASHRAE 229P inlet_water_temperature.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Tank water inlet temperature at this test point.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -829,7 +799,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="HeatingCapacity" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Heat pump heating capacity at this operating condition (Btu/h or Watts). Per ASHRAE 229P capacity.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Heat pump heating capacity at this operating condition (Btu/h or Watts).</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -849,7 +819,6 @@
       <xsd:documentation>
         Compressor input power validation data point for a heat pump water heater.
         Paired with HPWHCapacityValidationPoint to derive COP at each condition.
-        Aligned with ASHRAE 229P HeatPumpWaterHeaterPowerValidationPoint.
       </xsd:documentation>
     </xsd:annotation>
     <xsd:complexType>
@@ -902,7 +871,6 @@
       <xsd:documentation>
         Describes a hot water storage tank: either integral to a water heater or
         a standalone vessel (solar preheat tank, desuperheater buffer tank, indirect tank).
-        Aligned with ASHRAE Standard 229P Tank data group.
         EnergyPlus: WaterHeater:Mixed or WaterHeater:Stratified storage parameters.
       </xsd:documentation>
     </xsd:annotation>
@@ -911,7 +879,7 @@
         <xsd:element name="Name" type="xsd:string" minOccurs="0"/>
         <xsd:element name="Description" type="xsd:string" minOccurs="0"/>
         <xsd:element name="TankType" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Well-mixed or stratified tank model type. Aligned with ASHRAE 229P TankTypeOptions.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Well-mixed or stratified tank model type.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="tankTypeEnum"/>
@@ -919,7 +887,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="StorageVolume" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Tank storage volume (gallons or liters). Aligned with ASHRAE 229P storage_capacity.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Tank storage volume (gallons or liters).</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -931,7 +899,7 @@
         <xsd:element name="InsulationRValue" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Effective R-value of the tank insulation jacket (h·ft²·°F/Btu or m²·K/W).
-            Per ASHRAE 229P insulation_r_value. Used to compute standby losses.
+            Used to compute standby losses.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -945,7 +913,6 @@
           <xsd:annotation><xsd:documentation>
             Tank UA (heat loss coefficient × area) representing standby losses (Btu/h·°F or W/K).
             EnergyPlus: Off-Cycle Loss Coefficient to Ambient Temperature.
-            Per ASHRAE 229P standby_loss_coefficient.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -958,7 +925,6 @@
         <xsd:element name="TankLocation" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Physical location of the tank for standby loss ambient temperature.
-            Aligned with ASHRAE 229P location (tank location).
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -993,7 +959,7 @@
         Can be: (a) a child of WaterHeater for solar-assisted configurations,
         or (b) a standalone element within ServiceWaterHeatingPlant.
         SRCC OG-100 Hottel-Whillier-Bliss parameters (FRTA, FRUL) are included
-        for simulation-grade modeling. Aligned with ASHRAE 229P SolarThermal data group.
+        for simulation-grade modeling.
       </xsd:documentation>
     </xsd:annotation>
     <xsd:complexType>
@@ -1008,7 +974,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="CollectorArea" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Total gross collector aperture area (ft² or m²). Per ASHRAE 229P collector_area.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Total gross collector aperture area (ft² or m²).</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -1018,7 +984,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="CollectorTilt" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Collector tilt angle from horizontal (degrees). 0 = horizontal, 90 = vertical. Per ASHRAE 229P collector_tilt.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Collector tilt angle from horizontal (degrees). 0 = horizontal, 90 = vertical.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -1028,7 +994,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="CollectorAzimuth" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Collector azimuth from North, clockwise (degrees). 180 = south-facing. Per ASHRAE 229P collector_azimuth.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Collector azimuth from North, clockwise (degrees). 180 = south-facing.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -1068,7 +1034,7 @@
           <xsd:annotation><xsd:documentation>
             Annual solar fraction: fraction of total SWH load met by solar energy (0–1).
             May be specified directly from F-Chart or TRNSYS analysis rather than
-            computing from simulation. Per ASHRAE 229P solar_energy_fraction.
+            computing from simulation.
           </xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="LinkedStorageTankIdRef" minOccurs="0">
@@ -1091,7 +1057,7 @@
         Describes a desuperheater that recovers waste heat from an HVAC or refrigeration
         compressor cycle to preheat service hot water. Links a source equipment element
         (AirLoopEquipment, ZoneHVACEquipment, or HydronicLoopEquipment) to a destination
-        StorageTank element. No direct ASHRAE 229P analog — extends Option C concept.
+        StorageTank element. Extends the Option C concept.
         EnergyPlus: Coil:WaterHeating:Desuperheater.
       </xsd:documentation>
     </xsd:annotation>
@@ -1160,7 +1126,6 @@
         Primary service water heating equipment element. Represents a single water
         heating unit: storage, instantaneous, heat pump, indirect, solar, desuperheater,
         or hot water supply boiler.
-        Aligned with ASHRAE Standard 229P ServiceWaterHeatingEquipment data group.
         Efficiency parameters correspond to ASHRAE 90.1-2019 Table 7.8.
         EnergyPlus mapping:
           Storage/Instantaneous → WaterHeater:Mixed or WaterHeater:Stratified
@@ -1176,7 +1141,7 @@
 
         <!-- ── Equipment classification ── -->
         <xsd:element name="WaterHeaterType" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Equipment type. Aligned with ASHRAE 229P ServiceWaterHeatingEquipmentOptions and 90.1-2019 Table 7.8.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Equipment type. Aligned with ASHRAE 90.1-2019 Table 7.8.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="waterHeaterTypeEnum"/>
@@ -1184,7 +1149,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="FuelSource" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Fuel or energy source. Aligned with ASHRAE 229P EnergySourceOptions (heater_fuel_type).</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Fuel or energy source.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="waterHeaterFuelTypeEnum"/>
@@ -1194,7 +1159,6 @@
         <xsd:element name="EfficiencyMetricType" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Specifies which efficiency value is provided (ThermalEfficiency, UniformEnergyFactor, etc.).
-            Aligned with ASHRAE 229P ServiceWaterHeaterEfficiencyMetricOptions (efficiency_metric).
             Determines which efficiency element below is the primary compliance metric.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
@@ -1210,7 +1174,6 @@
             Rated fuel or electrical input capacity (Btu/h or Watts).
             ASHRAE 90.1-2019 Table 7.8 uses input capacity to determine applicable
             equipment category and efficiency metric.
-            Per ASHRAE 229P input_power.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1224,7 +1187,6 @@
           <xsd:annotation><xsd:documentation>
             Rated heating output capacity (Btu/h or Watts).
             For HPWH: heat pump output at rated conditions.
-            Per ASHRAE 229P rated_capacity.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1239,7 +1201,6 @@
             First-hour rating per DOE test procedure (gallons or liters per hour).
             Total hot water deliverable in the first hour starting with a full tank.
             Used for ASHRAE 90.1 Appendix G sizing determination (G3.1.11).
-            Per ASHRAE 229P first_hour_rating.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1255,26 +1216,25 @@
           <xsd:annotation><xsd:documentation>
             Thermal efficiency (Et). Dimensionless (0–1). Required by ASHRAE 90.1-2019
             Table 7.8 for commercial storage and instantaneous water heaters and hot water
-            supply boilers. Per ASHRAE 229P thermal_efficiency.
+            supply boilers.
           </xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="UniformEnergyFactor" type="xsd:decimal" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Uniform Energy Factor (UEF). Current DOE metric for residential and light
-            commercial water heaters. Replaces legacy EF. Per ASHRAE 229P uniform_energy_factor.
+            commercial water heaters. Replaces legacy EF.
           </xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="EnergyFactor" type="xsd:decimal" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Legacy Energy Factor (EF). Retained for equipment rated prior to UEF adoption. Per ASHRAE 229P (not a primary metric in 229P but referenced in HPXML).</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Legacy Energy Factor (EF). Retained for equipment rated prior to UEF adoption; referenced in HPXML.</xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="RecoveryEfficiency" type="xsd:decimal" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Recovery efficiency. Ratio of energy transferred to water vs. burner/element input during active heating. Dimensionless (0–1). Per ASHRAE 229P recovery_efficiency.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Recovery efficiency. Ratio of energy transferred to water vs. burner/element input during active heating. Dimensionless (0–1).</xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="StandbyLossFraction" type="xsd:decimal" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Hourly standby heat loss fraction. ASHRAE 90.1-2019 Table 7.8 expresses
             standby requirements as a maximum fraction (%/h) for large commercial storage.
-            Per ASHRAE 229P standby_loss_fraction.
           </xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="StandbyLossCoefficient" minOccurs="0">
@@ -1295,7 +1255,6 @@
         <xsd:element name="SetpointTemperature" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Hot water setpoint temperature (°F or °C). Storage tank target temperature.
-            Per ASHRAE 229P hot_water_supply_temperature.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1330,7 +1289,6 @@
           <xsd:annotation><xsd:documentation>
             Zone where the HPWH compressor is located. Provides air-side heat source.
             Required when WaterHeaterType = HeatPump or CentralHeatPumpWaterHeater.
-            Per ASHRAE 229P compressor_location.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:attribute name="zoneIdRef" type="xsd:IDREF" use="required"/>
@@ -1399,7 +1357,7 @@
           <xsd:annotation><xsd:documentation>Desuperheater heat recovery coil feeding this water heater's tank.</xsd:documentation></xsd:annotation>
         </xsd:element>
 
-        <!-- ── Performance validation points (ASHRAE 229P) ── -->
+        <!-- ── Performance validation points ── -->
         <xsd:element name="ServiceWaterHeaterValidationPoints" minOccurs="0">
           <xsd:annotation><xsd:documentation>Performance validation data points for conventional water heaters.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
@@ -1457,7 +1415,6 @@
         Supports recursive child segments to model branched supply/return networks.
         Used for pipe heat loss calculation and insulation compliance per
         ASHRAE 90.1-2019 Table 6.8.3 (minimum pipe insulation thicknesses).
-        Aligned with ASHRAE Standard 229P ServiceWaterPiping data group.
       </xsd:documentation>
     </xsd:annotation>
     <xsd:complexType>
@@ -1465,7 +1422,7 @@
         <xsd:element name="Name" type="xsd:string" minOccurs="0"/>
         <xsd:element name="Description" type="xsd:string" minOccurs="0"/>
         <xsd:element name="NominalDiameter" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Nominal pipe diameter (inches or mm). Per ASHRAE 229P diameter.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Nominal pipe diameter (inches or mm).</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -1482,7 +1439,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="PipeLength" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Length of this pipe segment (ft or m). Per ASHRAE 229P length.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Length of this pipe segment (ft or m).</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -1505,7 +1462,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="InsulationThickness" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Physical insulation thickness (inches or mm). Per ASHRAE 229P insulation_thickness.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Physical insulation thickness (inches or mm).</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -1524,7 +1481,6 @@
         <xsd:element name="PipingLocation" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Physical location for ambient temperature boundary condition.
-            Per ASHRAE 229P location (piping location).
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1533,7 +1489,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="IsRecirculationPiping" type="xsd:boolean" minOccurs="0">
-          <xsd:annotation><xsd:documentation>True if this segment is part of the hot water return/recirculation loop. Per ASHRAE 229P is_recirculation_piping.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>True if this segment is part of the hot water return/recirculation loop.</xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="HasElectricHeatTrace" type="xsd:boolean" minOccurs="0">
           <xsd:annotation><xsd:documentation>True if electric heat trace is installed on this segment. Per ASHRAE 90.1-2019 Section 7.4.4.</xsd:documentation></xsd:annotation>
@@ -1557,7 +1513,7 @@
         </xsd:element>
         <!-- Recursive child piping segments for branched networks -->
         <xsd:element name="ChildPiping" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Child pipe segments branching from this segment. Enables modeling of the full distribution network tree. Per ASHRAE 229P child (recursive ServiceWaterPiping).</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Child pipe segments branching from this segment. Enables modeling of the full distribution network tree (recursive ServiceWaterPiping).</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:sequence>
               <xsd:element ref="ServiceWaterPiping" maxOccurs="unbounded"/>
@@ -1625,8 +1581,6 @@
       <xsd:documentation>
         Describes the hot water distribution system: supply/return temperature settings,
         recirculation strategy, drain heat recovery, and piping network.
-        Aligned with ASHRAE Standard 229P ServiceWaterHeatingDistributionSystem
-        for distribution-related fields.
         EnergyPlus: WaterUse:Connections object and associated parameters.
       </xsd:documentation>
     </xsd:annotation>
@@ -1637,7 +1591,6 @@
         <xsd:element name="DesignSupplyTemperature" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Design hot water supply temperature at the point of use (°F or °C).
-            Per ASHRAE 229P service_water_heating_design_supply_temperature.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1650,7 +1603,6 @@
         <xsd:element name="DesignInletTemperature" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Design cold water mains temperature entering the heater (°F or °C).
-            Per ASHRAE 229P service_water_heating_design_inlet_temperature.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1664,7 +1616,6 @@
           <xsd:annotation><xsd:documentation>
             Schedule defining time-varying cold mains water temperature.
             Critical for accurate annual SWH energy calculations.
-            Per ASHRAE 229P entering_water_mains_temperature_schedule.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:attribute name="scheduleIdRef" type="xsd:IDREF" use="required"/>
@@ -1674,14 +1625,12 @@
           <xsd:annotation><xsd:documentation>
             True if this is a central DHW system serving multiple dwelling units.
             Affects ASHRAE 90.1 Appendix G baseline system type determination.
-            Per ASHRAE 229P is_central_system.
           </xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="RecirculationControlType" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Recirculation pump control strategy. ASHRAE 90.1-2019 Section 7.4.4.3 requires
             time-clock or demand controls for all new recirculation systems.
-            Per ASHRAE 229P recirculation_type.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1690,7 +1639,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="RecirculationPumpPower" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Recirculation pump motor power (Watts). Per ASHRAE 229P recirculation_pump_power.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Recirculation pump motor power (Watts).</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="xsd:decimal">
@@ -1709,11 +1658,10 @@
           <xsd:annotation><xsd:documentation>
             True if recirculation pump motors are within the conditioned thermal zone.
             When true, pump heat is credited to the space (reduces heating load in winter).
-            Per ASHRAE 229P are_all_recirculation_pump_motors_in_thermal_zone.
           </xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="DrainHeatRecoveryType" minOccurs="0">
-          <xsd:annotation><xsd:documentation>System-level DWHR type. Per ASHRAE 229P drain_heat_recovery_type.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>System-level DWHR type.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="drainHeatRecoveryTypeEnum"/>
@@ -1721,7 +1669,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="DrainHeatRecoveryEfficiency" type="xsd:decimal" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Effectiveness of system-level DWHR (0–1). Per ASHRAE 229P drain_heat_recovery_efficiency.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>Effectiveness of system-level DWHR (0–1).</xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="ServiceWaterPipings" minOccurs="0">
           <xsd:complexType>
@@ -1760,7 +1708,6 @@
         (domestic DHW, process water, pool/spa, laundry).
 
         STANDARDS ALIGNMENT:
-          ASHRAE 229P: ServiceWaterHeatingDistributionSystem (organizing container)
           HPXML:       WaterHeatingSystem + HotWaterDistribution
           EnergyPlus:  WaterHeater:* + WaterUse:Connections plant loop
 
@@ -1793,11 +1740,6 @@
 
         STRUCTURAL PATTERN: Follows the Zone element pattern for HVAC in gbXML.
 
-        ASHRAE 229P ALIGNMENT:
-          ServiceWaterHeatingSpaceType → ServiceWaterHeatingSpaceOptions2019ASHRAE901
-          is_central_system → on ServiceWaterDistribution
-          service_water_heating_uses → ServiceWaterLoad children of Space
-
         ADD TO gbXML ROOT ELEMENT CONTENT MODEL:
           &lt;xsd:element ref="ServiceWaterZone" minOccurs="0" maxOccurs="unbounded"/&gt;
 
@@ -1811,8 +1753,7 @@
         <xsd:element name="ServiceWaterHeatingSpaceType" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             ASHRAE 90.1-2019 building/space category for SWH load determination.
-            COMPLIANCE PARAMETER aligned with ASHRAE 229P
-            ServiceWaterHeatingSpaceOptions2019ASHRAE901 enumeration and Table 7.8.
+            COMPLIANCE PARAMETER aligned with ASHRAE 90.1-2019 Table 7.8.
             Used by Ruleset Checking Tools to determine baseline SWH loads and
             mandatory equipment efficiency requirements for performance-path compliance.
           </xsd:documentation></xsd:annotation>
@@ -1860,7 +1801,6 @@
         Multiple ServiceWaterLoad elements per Space or Building are allowed for
         different use types (Domestic + FoodService + Laundry as separate elements).
 
-        ASHRAE 229P ALIGNMENT: ServiceWaterHeatingUse data group.
         EnergyPlus: WaterUse:Equipment object.
       </xsd:documentation>
     </xsd:annotation>
@@ -1880,7 +1820,6 @@
           <xsd:annotation><xsd:documentation>
             Hot water use quantity. Interpretation depends on WaterUseUnitsType attribute.
             Examples: peak flow rate (GPM), daily volume (gal/day), per-person rate (gal/person/day).
-            Per ASHRAE 229P 'use' field and use_units.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1894,7 +1833,6 @@
           <xsd:annotation><xsd:documentation>
             Fractional schedule (0–1) multiplying peak WaterUseValue to produce
             time-varying hot water demand. Use scheduleType = HotWaterUseFraction.
-            Per ASHRAE 229P use_multiplier_schedule.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:attribute name="scheduleIdRef" type="xsd:IDREF" use="required"/>
@@ -1903,7 +1841,6 @@
         <xsd:element name="HotWaterSupplyTemperature" minOccurs="0">
           <xsd:annotation><xsd:documentation>
             Required hot water delivery temperature at this fixture/end use (°F or °C).
-            Per ASHRAE 229P hot_water_supply_temperature.
           </xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
@@ -1914,10 +1851,10 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="IsHeatRecoveredByDrain" type="xsd:boolean" minOccurs="0">
-          <xsd:annotation><xsd:documentation>True if drain waste heat recovery is present at this end use. Per ASHRAE 229P is_heat_recovered_by_drain.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>True if drain waste heat recovery is present at this end use.</xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="DrainHeatRecoveryType" minOccurs="0">
-          <xsd:annotation><xsd:documentation>DWHR device type at this end use. Per ASHRAE 229P drain_heat_recovery_type.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>DWHR device type at this end use.</xsd:documentation></xsd:annotation>
           <xsd:complexType>
             <xsd:simpleContent>
               <xsd:extension base="drainHeatRecoveryTypeEnum"/>
@@ -1925,7 +1862,7 @@
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="DrainHeatRecoveryEfficiency" type="xsd:decimal" minOccurs="0">
-          <xsd:annotation><xsd:documentation>DWHR effectiveness at this end use (0–1). Per ASHRAE 229P drain_heat_recovery_efficiency.</xsd:documentation></xsd:annotation>
+          <xsd:annotation><xsd:documentation>DWHR effectiveness at this end use (0–1).</xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="ServiceWaterZoneId" minOccurs="0">
           <xsd:annotation><xsd:documentation>Reference to the ServiceWaterZone containing this load.</xsd:documentation></xsd:annotation>
@@ -1952,8 +1889,9 @@
           Space element   (0..unbounded) — space-level fixture loads (flushing, etc.)
           Building element (0..unbounded) — building-level loads (irrigation, cooling tower)
 
-        NO DIRECT ASHRAE 229P ANALOG: ASHRAE 229P focuses on heated water and energy use.
-        This element extends gbXML beyond the 229P energy compliance scope to support:
+        NO DIRECT ANALOG IN TYPICAL ENERGY-COMPLIANCE SCHEMAS, which focus on heated
+        water and energy use. This element extends gbXML beyond typical energy
+        compliance scope to support:
           - Whole-building potable water budgeting
           - LEED WE (Water Efficiency) credit calculations
           - WELL Water feature requirements
