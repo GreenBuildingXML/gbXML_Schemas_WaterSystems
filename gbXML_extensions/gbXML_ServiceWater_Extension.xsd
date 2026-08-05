@@ -633,6 +633,46 @@
 
 
   <!--
+    UnheatedWaterSourceEnum
+    Identifies the physical source supplying unheated (ambient-temperature) water
+    to a given load. Relevant for water supply infrastructure modeling, resilience
+    planning, and whole-building water balance accounting.
+  -->
+  <xsd:simpleType name="UnheatedWaterSourceEnum">
+    <xsd:annotation>
+      <xsd:documentation>
+        Physical source of the unheated water supply for an UnheatedWaterLoad.
+        Used to distinguish between natural surface water, groundwater, and
+        potable mains (utility) supply for water balance and infrastructure modeling.
+      </xsd:documentation>
+    </xsd:annotation>
+    <xsd:restriction base="xsd:string">
+      <xsd:enumeration value="Pond">
+        <xsd:annotation><xsd:documentation>
+          Surface water body (pond, lake, river, or cistern). Typically used for
+          irrigation, cooling tower makeup, or fire suppression supply where
+          on-site surface water is available.
+        </xsd:documentation></xsd:annotation>
+      </xsd:enumeration>
+      <xsd:enumeration value="Well">
+        <xsd:annotation><xsd:documentation>
+          Groundwater well (shallow or deep). Provides unheated water pumped
+          directly from an aquifer. Common for irrigation and process water in
+          rural or suburban settings.
+        </xsd:documentation></xsd:annotation>
+      </xsd:enumeration>
+      <xsd:enumeration value="Mains">
+        <xsd:annotation><xsd:documentation>
+          Municipal potable water supply (utility mains). The default source for
+          most urban building water uses including toilet flushing, cooling tower
+          makeup, and general unheated process water.
+        </xsd:documentation></xsd:annotation>
+      </xsd:enumeration>
+    </xsd:restriction>
+  </xsd:simpleType>
+
+
+  <!--
     waterUseUnitsEnum
     Extended with per-person and per-area intensity metrics for design use.
   -->
@@ -1115,6 +1155,188 @@
         </xsd:element>
       </xsd:all>
       <xsd:attribute name="id" type="xsd:ID" use="required"/>
+    </xsd:complexType>
+  </xsd:element>
+
+
+  <!-- ── UnheatedWaterSource (TOP-LEVEL gbXML child) ─────────── -->
+  <xsd:element name="UnheatedWaterSource">
+    <xsd:annotation>
+      <xsd:documentation>
+        Describes a physical water supply source that provides unheated
+        (ambient-temperature) water to one or more UnheatedWaterLoad demands.
+        Declared as a top-level gbXML element so that a single source definition
+        (e.g., an on-site pond or a shared well) can be referenced by multiple
+        UnheatedWaterLoad elements without repeating the description.
+
+        ADD TO gbXML ROOT ELEMENT CONTENT MODEL:
+          &lt;xsd:element ref="UnheatedWaterSource" minOccurs="0" maxOccurs="unbounded"/&gt;
+
+        REFERENCE FROM:
+          UnheatedWaterLoad/UnheatedWaterSourceIdRef
+      </xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexType>
+      <xsd:all>
+        <xsd:element name="Description" type="xsd:string" minOccurs="0">
+          <xsd:annotation><xsd:documentation>Free-text description of the water source, location, or relevant notes.</xsd:documentation></xsd:annotation>
+        </xsd:element>
+        <xsd:element name="UnheatedWaterSourceType" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Classification of the physical water supply source: Pond (surface water),
+            Well (groundwater), or Mains (municipal potable supply).
+          </xsd:documentation></xsd:annotation>
+          <xsd:complexType>
+            <xsd:simpleContent>
+              <xsd:extension base="UnheatedWaterSourceEnum"/>
+            </xsd:simpleContent>
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="AnnualAvailableVolume" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Estimated annual volume available from this source (gallons/year or
+            liters/year). Used for water budget feasibility and supply-demand
+            balance calculations.
+          </xsd:documentation></xsd:annotation>
+          <xsd:complexType>
+            <xsd:simpleContent>
+              <xsd:extension base="xsd:decimal">
+                <xsd:attribute name="unit" use="optional">
+                  <xsd:simpleType>
+                    <xsd:restriction base="xsd:string">
+                      <xsd:enumeration value="GallonsPerYear"/>
+                      <xsd:enumeration value="LitersPerYear"/>
+                    </xsd:restriction>
+                  </xsd:simpleType>
+                </xsd:attribute>
+              </xsd:extension>
+            </xsd:simpleContent>
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="PeakFlowRate" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Maximum instantaneous flow rate deliverable from this source (GPM or L/s).
+            Constrains peak simultaneous demand from all referencing UnheatedWaterLoads.
+          </xsd:documentation></xsd:annotation>
+          <xsd:complexType>
+            <xsd:simpleContent>
+              <xsd:extension base="xsd:decimal">
+                <xsd:attribute name="unit" type="flowUnitEnum" use="optional"/>
+              </xsd:extension>
+            </xsd:simpleContent>
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="IsPotable" type="xsd:boolean" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            True if this source supplies potable (drinking-quality) water.
+            False for reclaimed, rainwater harvested, or non-potable sources.
+            Used for potable vs. non-potable consumption accounting in LEED WE credits.
+          </xsd:documentation></xsd:annotation>
+        </xsd:element>
+        <xsd:element name="CADObjectId" minOccurs="0"/>
+      </xsd:all>
+      <xsd:attribute name="id"           type="xsd:ID"    use="required"/>
+      <xsd:attribute name="name"         type="xsd:string" use="optional"/>
+      <xsd:attribute name="programIdRef" type="xsd:IDREF"  use="optional"/>
+    </xsd:complexType>
+  </xsd:element>
+
+
+  <!-- ── DrainHeatRecovery (TOP-LEVEL gbXML child) ────────────── -->
+  <xsd:element name="DrainHeatRecovery">
+    <xsd:annotation>
+      <xsd:documentation>
+        Describes a drain waste heat recovery (DWHR) device that captures heat from
+        hot drain water (typically shower or laundry) to preheat incoming cold makeup
+        water. Declared as a top-level gbXML element so that a single device definition
+        can be referenced by both a ServiceWaterLoad (fixture-level) and a
+        ServiceWaterDistribution (system-level) without duplicating the description.
+
+        ADD TO gbXML ROOT ELEMENT CONTENT MODEL:
+          &lt;xsd:element ref="DrainHeatRecovery" minOccurs="0" maxOccurs="unbounded"/&gt;
+
+        REFERENCE FROM:
+          ServiceWaterLoad/DrainHeatRecoveryIdRef          (fixture-level linkage)
+          ServiceWaterDistribution/DrainHeatRecoveryIdRef  (system-level linkage)
+
+        EnergyPlus: no direct object — effectiveness is applied inside
+        WaterUse:Connections via the cold-water preheating temperature.
+      </xsd:documentation>
+    </xsd:annotation>
+    <xsd:complexType>
+      <xsd:all>
+        <xsd:element name="Description" type="xsd:string" minOccurs="0">
+          <xsd:annotation><xsd:documentation>Free-text description of the DWHR device, installation location, or notes.</xsd:documentation></xsd:annotation>
+        </xsd:element>
+        <xsd:element name="DrainHeatRecoveryType" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Physical configuration of the DWHR heat exchanger.
+            Vertical gravity-film exchangers are most common in residential applications;
+            horizontal types are used where vertical installation is not feasible.
+          </xsd:documentation></xsd:annotation>
+          <xsd:complexType>
+            <xsd:simpleContent>
+              <xsd:extension base="drainHeatRecoveryTypeEnum"/>
+            </xsd:simpleContent>
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="DrainHeatRecoveryEfficiency" type="xsd:decimal" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Heat transfer effectiveness of the DWHR device (dimensionless, 0–1).
+            Represents the fraction of available drain-water heat transferred to the
+            incoming cold makeup water. Typical range: 0.40–0.60 for vertical units.
+            EnergyPlus: used to compute the preheated cold-water inlet temperature
+            within WaterUse:Connections.
+          </xsd:documentation></xsd:annotation>
+        </xsd:element>
+        <xsd:element name="NominalFlowRate" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Nominal drain flow rate at which the published effectiveness applies
+            (GPM or L/s). Manufacturer data is typically specified at a single
+            rated condition; derate for off-rated flow conditions as needed.
+          </xsd:documentation></xsd:annotation>
+          <xsd:complexType>
+            <xsd:simpleContent>
+              <xsd:extension base="xsd:decimal">
+                <xsd:attribute name="unit" type="flowUnitEnum" use="optional"/>
+              </xsd:extension>
+            </xsd:simpleContent>
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="PipeLength" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Length of the drain heat exchanger pipe (ft or m). Longer exchangers
+            generally achieve higher effectiveness. Used for sizing verification.
+          </xsd:documentation></xsd:annotation>
+          <xsd:complexType>
+            <xsd:simpleContent>
+              <xsd:extension base="xsd:decimal">
+                <xsd:attribute name="unit" use="optional">
+                  <xsd:simpleType>
+                    <xsd:restriction base="xsd:string">
+                      <xsd:enumeration value="Feet"/>
+                      <xsd:enumeration value="Meters"/>
+                    </xsd:restriction>
+                  </xsd:simpleType>
+                </xsd:attribute>
+              </xsd:extension>
+            </xsd:simpleContent>
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="EqualFlowConfiguration" type="xsd:boolean" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            True if the preheated cold water feeds BOTH the water heater inlet and
+            the fixture cold supply (equal-flow configuration). False indicates the
+            preheated water feeds only the water heater inlet (unequal-flow).
+            EnergyPlus uses this distinction when computing the mixed cold-water
+            temperature delivered to the fixture.
+          </xsd:documentation></xsd:annotation>
+        </xsd:element>
+        <xsd:element name="CADObjectId" minOccurs="0"/>
+      </xsd:all>
+      <xsd:attribute name="id"           type="xsd:ID"    use="required"/>
+      <xsd:attribute name="name"         type="xsd:string" use="optional"/>
+      <xsd:attribute name="programIdRef" type="xsd:IDREF"  use="optional"/>
     </xsd:complexType>
   </xsd:element>
 
@@ -1660,16 +1882,16 @@
             When true, pump heat is credited to the space (reduces heating load in winter).
           </xsd:documentation></xsd:annotation>
         </xsd:element>
-        <xsd:element name="DrainHeatRecoveryType" minOccurs="0">
-          <xsd:annotation><xsd:documentation>System-level DWHR type.</xsd:documentation></xsd:annotation>
+        <xsd:element name="DrainHeatRecoveryIdRef" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Reference to a top-level DrainHeatRecovery element describing the
+            system-level DWHR device installed on this distribution system.
+            The referenced element carries the device type, effectiveness, and
+            sizing parameters, avoiding duplication across multiple load references.
+          </xsd:documentation></xsd:annotation>
           <xsd:complexType>
-            <xsd:simpleContent>
-              <xsd:extension base="drainHeatRecoveryTypeEnum"/>
-            </xsd:simpleContent>
+            <xsd:attribute name="drainHeatRecoveryIdRef" type="xsd:IDREF" use="required"/>
           </xsd:complexType>
-        </xsd:element>
-        <xsd:element name="DrainHeatRecoveryEfficiency" type="xsd:decimal" minOccurs="0">
-          <xsd:annotation><xsd:documentation>Effectiveness of system-level DWHR (0–1).</xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="ServiceWaterPipings" minOccurs="0">
           <xsd:complexType>
@@ -1850,19 +2072,16 @@
             </xsd:simpleContent>
           </xsd:complexType>
         </xsd:element>
-        <xsd:element name="IsHeatRecoveredByDrain" type="xsd:boolean" minOccurs="0">
-          <xsd:annotation><xsd:documentation>True if drain waste heat recovery is present at this end use.</xsd:documentation></xsd:annotation>
-        </xsd:element>
-        <xsd:element name="DrainHeatRecoveryType" minOccurs="0">
-          <xsd:annotation><xsd:documentation>DWHR device type at this end use.</xsd:documentation></xsd:annotation>
+        <xsd:element name="DrainHeatRecoveryIdRef" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Reference to a top-level DrainHeatRecovery element describing the
+            fixture-level DWHR device associated with this hot water end use.
+            The referenced element carries the device type, effectiveness, flow rate,
+            and configuration, shared across any loads served by the same device.
+          </xsd:documentation></xsd:annotation>
           <xsd:complexType>
-            <xsd:simpleContent>
-              <xsd:extension base="drainHeatRecoveryTypeEnum"/>
-            </xsd:simpleContent>
+            <xsd:attribute name="drainHeatRecoveryIdRef" type="xsd:IDREF" use="required"/>
           </xsd:complexType>
-        </xsd:element>
-        <xsd:element name="DrainHeatRecoveryEfficiency" type="xsd:decimal" minOccurs="0">
-          <xsd:annotation><xsd:documentation>DWHR effectiveness at this end use (0–1).</xsd:documentation></xsd:annotation>
         </xsd:element>
         <xsd:element name="ServiceWaterZoneId" minOccurs="0">
           <xsd:annotation><xsd:documentation>Reference to the ServiceWaterZone containing this load.</xsd:documentation></xsd:annotation>
@@ -1909,6 +2128,17 @@
             <xsd:simpleContent>
               <xsd:extension base="unheatedWaterLoadTypeEnum"/>
             </xsd:simpleContent>
+          </xsd:complexType>
+        </xsd:element>
+        <xsd:element name="UnheatedWaterSourceIdRef" minOccurs="0">
+          <xsd:annotation><xsd:documentation>
+            Reference to a top-level UnheatedWaterSource element describing the
+            physical supply source (Pond, Well, or Mains) for this unheated water
+            load. A single UnheatedWaterSource can be referenced by multiple
+            UnheatedWaterLoad elements that share the same supply infrastructure.
+          </xsd:documentation></xsd:annotation>
+          <xsd:complexType>
+            <xsd:attribute name="unheatedWaterSourceIdRef" type="xsd:IDREF" use="required"/>
           </xsd:complexType>
         </xsd:element>
         <xsd:element name="WaterUseValue" minOccurs="0">
